@@ -328,6 +328,15 @@ struct Home: View {
                     .foregroundColor(.orange)
             }
 
+            HStack(spacing:6) {
+                modeTab("auto", tr("Tự động","Auto","自动"))
+                modeTab("antigravity", "AG 2.0")
+                modeTab("ide", "AG IDE")
+            }
+            .padding(4)
+            .background(.white.opacity(0.06),in:RoundedRectangle(cornerRadius:12,style:.continuous))
+            .padding(.horizontal,4)
+
             screen
                 .clipShape(RoundedRectangle(cornerRadius:14,style:.continuous))
                 .overlay(RoundedRectangle(cornerRadius:14,style:.continuous).stroke(.white.opacity(0.1)))
@@ -371,6 +380,17 @@ struct Home: View {
                 .padding()
                 if phase != .active { navy.ignoresSafeArea() }
             }
+        }
+    }
+
+    func modeTab(_ mode:String,_ title:String) -> some View {
+        let active = link.appMode == mode
+        return Button { Task { await link.switchMode(mode) } } label: {
+            Text(title)
+                .font(.caption.bold())
+                .frame(maxWidth:.infinity,minHeight:28)
+                .background(active ? mint : Color.clear,in:RoundedRectangle(cornerRadius:9,style:.continuous))
+                .foregroundColor(active ? navy : .secondary)
         }
     }
 

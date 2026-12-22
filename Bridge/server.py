@@ -54,11 +54,12 @@ def frame():
             raise HTTPException(409)
         last = target, time.monotonic()
         return Response(data, media_type="image/jpeg", headers={
-            "X-Control": str(int(allow and desktop.valid(target))), "X-Target": "-".join(map(str, target))})
+            "X-Control": str(int(allow and desktop.valid(target))), "X-Target": "-".join(map(str, target)),
+            "X-Mode": desktop.target_mode})
 
 
 class Action(BaseModel):
-    action: Literal["tap","enter","back","text","up","down","esc"]
+    action: Literal["tap","enter","back","text","up","down","esc","mode"]
     target: str
     x: float = Field(default=0, ge=0, le=1)
     y: float = Field(default=0, ge=0, le=1)
@@ -67,7 +68,14 @@ class Action(BaseModel):
 
 @app.post("/input")
 def send(body: Action):
+    global last
     with lock:
+        if body.action == "mode":
+            if not allow:
+                raise HTTPException(403)
+            desktop.set_target_mode(body.text)
+            last = None
+            return {"ok": True}
         if not allow or not last or time.monotonic()-last[1] > 4 or body.target != "-".join(map(str,last[0])):
             raise HTTPException(403)
         try:

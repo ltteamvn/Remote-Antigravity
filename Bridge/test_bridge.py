@@ -138,3 +138,13 @@ class Checks(unittest.TestCase):
         with patch.object(d,"selected",123), patch.object(d,"active",side_effect=RuntimeError()), patch.object(d.gui,"IsWindow",return_value=True), patch.object(d,"check_owner",return_value=100), patch.object(d.gui,"GetClassName",return_value="Chrome_WidgetWin_1"), patch.object(d,"_find_dialog",return_value=dlg):
             self.assertEqual(d.source_window(),dlg)
             self.assertEqual(d.selected,999)
+
+    def test_switch_mode_endpoint(self):
+        import desktop as d
+        s.allow=True
+        r=self.c.post("/input",json={"action":"mode","target":"","text":"ide"})
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(d.target_mode,"ide")
+        r=self.c.post("/input",json={"action":"mode","target":"","text":"auto"})
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(d.target_mode,"auto")

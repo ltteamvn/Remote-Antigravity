@@ -37,6 +37,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
     @Published var messages = [Message]()
     @Published var failure = false
     @Published var denied = false
+    @Published var appMode = "auto"
     private var target = ""
     private var session: URLSession?
     private var endpoint: URL?
@@ -228,6 +229,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
                     frame = UIImage(data:data)
                     control = http.value(forHTTPHeaderField:"X-Control") == "1"
                     target = http.value(forHTTPHeaderField:"X-Target") ?? ""
+                    if let mode = http.value(forHTTPHeaderField:"X-Mode"), !mode.isEmpty { appMode = mode }
                 } else {
                     try await refresh()
                     failure = false
@@ -239,6 +241,11 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
             }
             try? await Task.sleep(nanoseconds:screen ? 450_000_000 : 2_000_000_000)
         }
+    }
+
+    func switchMode(_ mode:String) async {
+        appMode = mode
+        _ = await send("mode", text:mode)
     }
 
     func send(_ action:String, text:String = "", x:CGFloat = 0, y:CGFloat = 0) async -> Bool {
