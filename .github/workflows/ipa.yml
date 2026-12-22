@@ -1,0 +1,33 @@
+name: Remote IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build iOS 16+ for iPhone
+        run: |
+          set -euo pipefail
+          unzip -q Remote-Antigravity-source.zip -d source
+          cd source
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project Remote.xcodeproj -scheme Remote -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Remote.app Payload/
+          test -x Payload/Remote.app/Remote
+          plutil -lint Payload/Remote.app/Info.plist
+          ditto -c -k --keepParent Payload Remote-unsigned.ipa
+          unzip -t Remote-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Remote-unsigned
+          path: source/Remote-unsigned.ipa
+          if-no-files-found: error
