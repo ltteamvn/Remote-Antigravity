@@ -53,4 +53,5 @@ window.ag.watch(s=>{
  }
  if(s.error){el('state').textContent=s.error;el('start').disabled=false}
  if(s.cloud)el('cloud').textContent=s.cloud
+ if(s.mode)el('appMode').value=s.mode
 })

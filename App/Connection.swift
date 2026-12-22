@@ -38,6 +38,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
     @Published var failure = false
     @Published var denied = false
     @Published var appMode = "auto"
+    private var modeUpdatedAt = Date.distantPast
     private var target = ""
     private var session: URLSession?
     private var endpoint: URL?
@@ -229,7 +230,8 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
                     frame = UIImage(data:data)
                     control = http.value(forHTTPHeaderField:"X-Control") == "1"
                     target = http.value(forHTTPHeaderField:"X-Target") ?? ""
-                    if let mode = http.value(forHTTPHeaderField:"X-Mode"), !mode.isEmpty { appMode = mode }
+                    if Date().timeIntervalSince(modeUpdatedAt) > 2.5,
+                       let mode = http.value(forHTTPHeaderField:"X-Mode"), !mode.isEmpty { appMode = mode }
                 } else {
                     try await refresh()
                     failure = false
@@ -244,6 +246,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
     }
 
     func switchMode(_ mode:String) async {
+        modeUpdatedAt = Date()
         appMode = mode
         _ = await send("mode", text:mode)
     }

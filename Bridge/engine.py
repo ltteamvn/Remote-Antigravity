@@ -44,6 +44,7 @@ async def relay(user,password):
 async def main():
     tasks=[]
     remote=None
+    last_mode="auto"
     emit(ips=addresses())
     while True:
         line=await asyncio.to_thread(sys.stdin.buffer.readline)
@@ -74,6 +75,9 @@ async def main():
             elif cmd=="permissions":
                 server.receive=msg.get("files") is True
             elif cmd=="target" and tasks:
+                if desktop.target_mode!=last_mode:
+                    last_mode=desktop.target_mode
+                    emit(mode=last_mode)
                 try:
                     h,w,height=desktop.source_window()
                     emit(target=h if not desktop.foreground((h,w,height)) else 0)
