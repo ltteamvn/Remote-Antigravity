@@ -1,0 +1,8 @@
+fastapi>=0.115,<1
+uvicorn>=0.32,<1
+pillow>=11
+psutil>=6
+pywin32>=308
+httpx>=0.27,<1
+cryptography>=44
+opencv-python-headless>=4.10

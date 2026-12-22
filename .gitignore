@@ -1,0 +1,13 @@
+__pycache__/
+.venv/
+*.ipa
+*.p12
+*.mobileprovision
+*.key
+*.xcodeproj/
+build/
+Payload/
+.env
+*.zip
+
+AGRemote.exe

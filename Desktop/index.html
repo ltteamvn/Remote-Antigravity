@@ -1,0 +1,23 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>AG Remote 3.2 · Lý Trần</title><link rel="stylesheet" href="style.css">
+<header><img src="logo.png" width="46" height="46"><strong>AG Remote</strong><small>3.2</small><output id="state">Đang khởi động…</output></header>
+<main><article>
+<section><h1>Ghép đôi iPhone</h1><p>Chọn địa chỉ của mạng đang dùng trên máy tính.</p>
+<div class="row"><select aria-label="IPv4" id="ip"></select><button id="start" disabled>Bật chia sẻ</button></div>
+<div id="code"><div id="placeholder">QR</div><img hidden id="qr" alt="Mã ghép đôi"></div>
+<p id="note">Mở AG Remote trên iPhone và quét mã một lần. Ứng dụng sẽ ghi nhớ máy tính này.</p>
+<div class="row"><button disabled class="alt" id="hide">Ẩn mã</button><button disabled class="alt" id="rotate">Đổi mã QR</button></div>
+</section></article>
+<article><section><h2>Quyền truy cập</h2>
+<p>Bật chia sẻ cho phép iPhone xem và điều khiển Antigravity 2.0 hoặc Antigravity IDE. Khi thu nhỏ cửa sổ, ứng dụng tự mở lại phía sau cửa sổ đang dùng.</p>
+<label class="select-row"><span>Phiên bản Antigravity</span><select id="appMode" aria-label="Phiên bản Antigravity"><option value="auto">Tự động (2.0 & IDE)</option><option value="antigravity">Antigravity 2.0</option><option value="ide">Antigravity IDE</option></select></label>
+<label>Nhận ảnh và tệp<input type="checkbox" id="files"></label>
+<button class="link" id="folder">Mở thư mục nhận ↗</button></section>
+<section><h2>Kết nối bằng tài khoản <small>PRO</small></h2>
+<p>Dùng cùng tài khoản Pro của congnghe360.com trên PC và iPhone để kết nối không cần QR.</p>
+<form><input required id="user" autocomplete="username" placeholder="Tên đăng nhập"><input required id="pass" type="password" autocomplete="off" placeholder="Mật khẩu">
+<div class="row"><button id="login" disabled>Đăng nhập congnghe360.com</button><button class="alt" id="off" type="button" disabled>Tắt</button></div></form>
+<p id="cloud">Bật chia sẻ trước khi đăng nhập</p></section></article></main>
+<footer>Lý Trần · AG Remote <span>Đóng cửa sổ để dừng chia sẻ</span></footer>
+<script src="ui.js"></script></html>
