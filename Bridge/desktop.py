@@ -93,6 +93,21 @@ def valid(target):
 
 
 
+def _find_dialog(pid=None):
+    dialogs = []
+    def collect(hwnd, _):
+        try:
+            if gui.IsWindowVisible(hwnd) and not gui.IsIconic(hwnd) and gui.GetClassName(hwnd) == "#32770":
+                owner_pid = check_owner(hwnd)
+                if pid is None or owner_pid == pid:
+                    dialogs.append(window(hwnd))
+        except Exception:
+            pass
+        return True
+    gui.EnumWindows(collect, None)
+    return max(dialogs, key=lambda t: t[1]*t[2]) if dialogs else None
+
+
 def source_window(restore=False):
     global selected
     try:
@@ -102,9 +117,22 @@ def source_window(restore=False):
     except Exception:
         pass
     if selected and gui.IsWindow(selected):
+        try:
+            pid = check_owner(selected)
+            if gui.GetClassName(selected) != "#32770":
+                dlg = _find_dialog(pid)
+                if dlg:
+                    selected = dlg[0]
+                    return dlg
+        except Exception:
+            pass
         if restore:
             restore_behind(selected)
         return window(selected)
+    dlg = _find_dialog()
+    if dlg:
+        selected = dlg[0]
+        return dlg
     choices = []
     minimized = []
     def collect(hwnd, _):
@@ -135,20 +163,32 @@ def foreground(target):
 
 
 def capture():
+    import win32con as wc
     hwnd, width, height = source_window(restore=background)
     import time
     sample=preview
     if sample and sample[0]==(hwnd,width,height) and time.monotonic()-sample[1]<1.8 and not foreground(sample[0]):
         return sample[2],sample[0]
-    handle = gui.GetDC(hwnd)
+    is_dialog = gui.GetClassName(hwnd) == "#32770"
+    is_fg = foreground((hwnd, width, height))
+    handle = gui.GetDC(0 if (is_dialog and is_fg) else hwnd)
     source = win32ui.CreateDCFromHandle(handle)
     dest = source.CreateCompatibleDC()
     bitmap = win32ui.CreateBitmap()
     try:
         bitmap.CreateCompatibleBitmap(source, width, height)
         old = dest.SelectObject(bitmap)
-        if not user.PrintWindow(hwnd, dest.GetSafeHdc(), 3) or window(hwnd) != (hwnd, width, height):
-            raise RuntimeError
+        if is_dialog and is_fg:
+            sx, sy = gui.ClientToScreen(hwnd, (0, 0))
+            dest.BitBlt((0, 0), (width, height), source, (sx, sy), wc.SRCCOPY)
+            if window(hwnd) != (hwnd, width, height):
+                raise RuntimeError
+        else:
+            ok = user.PrintWindow(hwnd, dest.GetSafeHdc(), 3)
+            if not ok and is_dialog:
+                ok = user.PrintWindow(hwnd, dest.GetSafeHdc(), 1) or user.PrintWindow(hwnd, dest.GetSafeHdc(), 0)
+            if not ok or window(hwnd) != (hwnd, width, height):
+                raise RuntimeError
         dest.SelectObject(old)
         image = Image.frombuffer("RGB", (width, height), bitmap.GetBitmapBits(True),
                                  "raw", "BGRX", 0, 1)
@@ -159,7 +199,7 @@ def capture():
     finally:
         dest.DeleteDC()
         source.DeleteDC()
-        gui.ReleaseDC(hwnd, handle)
+        gui.ReleaseDC(0 if (is_dialog and is_fg) else hwnd, handle)
         gui.DeleteObject(bitmap.GetHandle())
 
 

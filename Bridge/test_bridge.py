@@ -131,3 +131,10 @@ class Checks(unittest.TestCase):
                 proc.return_value.name.return_value="Antigravity.exe"
                 self.assertEqual(d.check_owner(1),100)
                 d.set_target_mode("auto")
+
+    def test_open_workspace_dialog_preferred(self):
+        import desktop as d
+        dlg=(999,800,600)
+        with patch.object(d,"selected",123), patch.object(d,"active",side_effect=RuntimeError()), patch.object(d.gui,"IsWindow",return_value=True), patch.object(d,"check_owner",return_value=100), patch.object(d.gui,"GetClassName",return_value="Chrome_WidgetWin_1"), patch.object(d,"_find_dialog",return_value=dlg):
+            self.assertEqual(d.source_window(),dlg)
+            self.assertEqual(d.selected,999)
